@@ -2,7 +2,7 @@
     <base-item-list-card v-if="!loading" :imageUrl="product?.image">
         <template #left>
             <h1>
-                <base-button :path="`/products/${cartDetail.productId}`">{{ product.title }}</base-button>
+                <base-button :path="`/products/${cartDetail.productId}`" :isLink="true">{{ product.title }}</base-button>
             </h1>
             <div class="quantity">Qty: <span>{{ cartDetail.quantity }}</span></div>
             <div class="unit-price">Unit Price: <span>{{ '$' + product.price }}</span></div>

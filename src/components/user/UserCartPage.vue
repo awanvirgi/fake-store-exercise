@@ -1,6 +1,8 @@
 <template>
-    <single-wrapper v-if="!loading">
-        <base-list-item >
+    <error-page v-if="error"></error-page>
+    <loading-page v-else-if="loading"></loading-page>
+    <single-wrapper v-else>
+        <base-list-item>
             <template #left>
                 <h1>{{ fullname }}</h1>
                 <div v-for="(value, propertyName) in { username: user.username, email: user.email }" :key="propertyName"
@@ -13,19 +15,16 @@
                 <base-button :isLink="true" :path="`/users`" class="outline">Back</base-button>
             </template>
         </base-list-item>
-
-        <base-list-container v-for="cart in carts" :key="cart.id">
-            <h3>
-                DATE: <span>{{ formaterDate(cart.date) }}</span>
-            </h3>
-            <user-product-in-cart v-for="productInCart in cart.products" :key="productInCart.productId"
+        <user-cart-container v-for="cart in carts" :key="cart.id" :cart="cart">
+            <user-product-in-cart v-for="productInCart in cart?.products" :key="productInCart.productId"
                 :cartDetail="productInCart">
             </user-product-in-cart>
-        </base-list-container>
+        </user-cart-container>
     </single-wrapper>
 </template>
 
 <script>
+import UserCartContainer from './UserCartContainer.vue';
 import UserProductInCart from './UserProductInCart.vue';
 
 export default {
@@ -36,21 +35,18 @@ export default {
         return {
             user: {},
             carts: [],
-            loading: false
-        }
-    },
-    methods: {
-        formaterDate(date) {
-            return date.split("T")[0]
+            loading: false,
+            error: false
         }
     },
     computed: {
         fullname() {
-            return this.user.name?.firstname + ' '+ this.user.name?.lastname
+            return this.user.name?.firstname + ' ' + this.user.name?.lastname
         },
     },
     async beforeMount() {
         this.loading = true
+        this.error = false
         try {
             const [userResponse, cartsResponse] = await Promise.all([
                 fetch(`https://fakestoreapi.com/users/${this.userId}`),
@@ -62,13 +58,17 @@ export default {
             ])
             this.user = userData
             this.carts = cartsData
+        } catch (Exception) {
+            console.error(Exception)
+            this.error = true
         } finally {
             this.loading = false
         }
 
     },
     components: {
-        UserProductInCart
+        UserProductInCart,
+        UserCartContainer
     }
 }
 </script>

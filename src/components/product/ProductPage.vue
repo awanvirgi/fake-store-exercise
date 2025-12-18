@@ -1,34 +1,40 @@
 <template>
-    <single-wrapper class="grid" v-if="!loading">
-        <base-item-card v-for="product in products" :key="product.id" :imgScreen="product.image">
-            <h1>{{ product.title }}</h1>
-            <base-rating :rating="product.rating?.rate" :maxRating="5">{{ product.rating?.count }}</base-rating>
-            <h2>${{ product.price }}</h2>
-            <template #button>
-                <base-button class="fill" :path="`/products/${product.id}`">View Detail</base-button>
-            </template>
-        </base-item-card>
+    <error-page v-if="error"></error-page>
+    <loading-page v-else-if="loading"></loading-page>
+    <single-wrapper class="grid" v-else>
+        <product-item-card v-for="product in products" :key="product.id" :product="product"></product-item-card>
     </single-wrapper>
 </template>
 
 <script>
+import ProductItemCard from './ProductItemCard.vue';
+
 export default {
     data() {
         return {
             products: [],
-            loading: false
+            loading: false,
+            error: false
         }
     },
     async beforeMount() {
         this.loading = true
+        this.error = false
         try {
             const response = await fetch(`https://fakestoreapi.com/products`)
             this.products = await response.json()
-        } finally {
+        } catch (Exception) {
+            console.error(Exception);
+            this.error = true
+        }
+        finally {
             this.loading = false
         }
 
     },
+    components: {
+        ProductItemCard
+    }
 
 }
 </script>

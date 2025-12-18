@@ -1,5 +1,7 @@
 <template>
-    <the-double-wrapper v-if="!loading">
+    <error-page v-if="error"></error-page>
+    <loading-page v-else-if="loading"></loading-page>
+    <the-double-wrapper v-else>
         <template #left>
             <img :src="product.image">
         </template>
@@ -11,12 +13,12 @@
                 <h1>{{ product.title }}</h1>
                 <h2>${{ product.price }}</h2>
                 <div>
-                    <base-rating :rating="parseFloat(product.rating?.rate)"
-                        :maxRating="5">{{
-                            product.rating?.rate }}</base-rating>
+                    <base-rating :rating="product.rating?.rate" :maxRating="5">
+                        {{ product.rating?.rate }}
+                    </base-rating>
                     <div>
                         <span>TOTAL SOLD</span>
-                        <span>{{ product.rating?.count + ' Unit(s)'}}</span>
+                        <span>{{ `${product.rating?.count} Unit(s)` }}</span>
                     </div>
                     <div>
                         <span>CATEGORY</span>
@@ -41,16 +43,22 @@ export default {
     data() {
         return {
             product: {},
-            loading: false
+            loading: false,
+            error: false
         }
     },
 
     async beforeMount() {
         this.loading = true
+        this.error = false
         try {
             const response = await fetch(`https://fakestoreapi.com/products/${this.productId}`)
             this.product = await response.json();
-        } finally {
+        } catch (Exception) {
+            console.error(Exception)
+            this.error = true
+        }
+        finally {
             this.loading = false
         }
     },

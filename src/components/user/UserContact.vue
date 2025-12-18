@@ -1,58 +1,39 @@
 <template>
-    <base-modal-dialog v-if="!loading" :title="getFullname()" :closeUrl="'/users'" :titleField="'Address'"
-        :dataFields="{
-            City: user.address?.city,
-            Street: user.address?.street,
-            Zipcode: user.address?.zipcode,
-            GeoLocation: getFullGeoLocation()
-        }">
-        <tr>
-            <td>
-                <i class="fas fa-phone"></i> Phone
-            </td>
-            <td>{{user.phone}}</td>
-        </tr>
-        <tr>
-            <td>
-                <i class="fas fa-envelope"></i> Email
-            </td>
-            <td>{{ user.email }}</td>
-        </tr>
-    </base-modal-dialog>
+    <error-page v-if="error"></error-page>
+    <loading-page v-else-if="loading"></loading-page>
+    <user-contact-dialog v-else :user="user"></user-contact-dialog>
 </template>
 
 <script>
+import UserContactDialog from './UserContactDialog.vue';
+
 export default {
     data() {
         return {
             user: {},
-            loading: false
+            loading: false,
+            error: false
         }
     },
     props: {
         userId: String,
     },
-    methods: {
-        getFullname() {
-            return this.user.name?.firstname + ' ' + this.user.name?.lastname
-        },
-        getFullGeoLocation() {
-            return this.user.address?.geolocation?.lat + ', ' + this.user.address?.geolocation?.long
-        },
-        closeDialog() {
-            this.$router.push('/users')
-        }
-    },
     async beforeMount() {
         this.loading = true
+        this.error = false
         try {
             const response = await fetch(`https://fakestoreapi.com/users/${this.userId}`);
             this.user = await response.json()
+        } catch (Exception) {
+            console.error(Exception)
+            this.error = true
         } finally {
             this.loading = false
         }
-
     },
+    components: {
+        UserContactDialog
+    }
 
 }
 </script>

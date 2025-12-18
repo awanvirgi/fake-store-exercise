@@ -14,6 +14,9 @@ import BaseItemListCard from './components/ui-element/BaseItemListCard.vue'
 import BaseListContainer from './components/ui-element/BaseListContainer.vue'
 import TheSingleWrapper from './components/layout/SingleWrapper.vue'
 import TheDoubleWrapper from './components/layout/TheDoubleWrapper.vue'
+import ErrorPage from './components/layout/ErrorPage.vue'
+import LoadingPage from './components/layout/LoadingPage.vue'
+
 
 const app = createApp(App)
 app.component('base-list-item',BaseListItem)
@@ -26,5 +29,8 @@ app.component('base-list-container',BaseListContainer)
 
 app.component('single-wrapper',TheSingleWrapper)
 app.component('the-double-wrapper',TheDoubleWrapper)
+app.component('error-page',ErrorPage)
+app.component('loading-page',LoadingPage)
+
 app.use(router)
 app.mount('#app')
